@@ -1,0 +1,12 @@
+# VM install media — huge, not source, downloadable elsewhere
+vm-images/
+*.iso
+
+# OS / editor cruft
+.DS_Store
+*.swp
+*~
+
+# Any local alert captures you might copy over (can contain host data)
+alerts*.json
+*.log

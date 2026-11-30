@@ -1,0 +1,50 @@
+<!--
+  RgPro custom detection: T1110 Brute Force (low-and-slow SSH)
+
+  Deploy on the MANAGER at /var/ossec/etc/rules/t1110-ssh-bruteforce.xml
+  (Wazuh auto-loads every .xml in etc/rules/). Restart the manager after.
+
+  Why this exists:
+  Wazuh's stock sshd rules escalate to a brute-force alert only on a FAST
+  attack:
+    5712  =  8x rule 5710 (non-existent user)  in 120s
+    5763  =  8x rule 5760 (auth failed)        in 120s
+  A low-and-slow attacker spaces guesses so those 120s windows never fill,
+  and no default rule fires. These rules catch sustained guessing from a
+  single source over a 30-minute window, regardless of per-burst speed.
+
+  Design note (learned while testing):
+  A first version used <if_matched_group>authentication_failed</if_matched_group>.
+  It loaded but never fired, even on 40+ failures. Wazuh's frequency engine
+  does not accumulate reliably on if_matched_group; the stock rules (5712/
+  5763) use <if_matched_sid>, and that form works. So these rules key on the
+  specific base SIDs, one per attack variant.
+
+  Logic: 12+ failures from the SAME source IP within 30 min => level 12
+  (higher than the stock level-10 fast alerts; a sustained campaign is worse).
+-->
+<group name="local,syslog,sshd,">
+
+  <!-- Low-and-slow, non-existent users (complements stock 5712) -->
+  <rule id="100100" level="12" frequency="12" timeframe="1800">
+    <if_matched_sid>5710</if_matched_sid>
+    <same_source_ip />
+    <description>Sustained (low-and-slow) SSH brute force, non-existent users, from $(srcip): 12+ attempts in 30 min.</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>authentication_failures,pci_dss_11.4,gpg13_7.1,gdpr_IV_35.7.d,</group>
+  </rule>
+
+  <!-- Low-and-slow, valid user / wrong password (complements stock 5763) -->
+  <rule id="100101" level="12" frequency="12" timeframe="1800">
+    <if_matched_sid>5760</if_matched_sid>
+    <same_source_ip />
+    <description>Sustained (low-and-slow) SSH brute force, valid user wrong password, from $(srcip): 12+ attempts in 30 min.</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>authentication_failures,pci_dss_11.4,gpg13_7.1,gdpr_IV_35.7.d,</group>
+  </rule>
+
+</group>

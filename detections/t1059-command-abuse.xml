@@ -1,0 +1,41 @@
+<!--
+  RgPro custom detection: T1059 Command and Scripting Interpreter
+
+  Deploy on the MANAGER at /var/ossec/etc/rules/t1059-command-abuse.xml
+  (Wazuh auto-loads every .xml in etc/rules/). Restart the manager after.
+
+  Telemetry: auditd execve rule (see /etc/audit/rules.d/rgpro.rules)
+    -a always,exit -F arch=b64 -S execve -F auid>=1000 -k rgpro_user_exec
+  Wazuh decodes it: audit.command = comm (short name),
+  audit.exe = full path, audit.execve.a0..a7 = argv.
+
+  Design note / Wazuh limitation (learned the hard way):
+  The ideal detection matches command ARGUMENTS (e.g. "/dev/tcp/" for a bash
+  reverse shell, "os.system" for a python one-liner). On this Wazuh build
+  (4.14.9) rule-level matching CANNOT reach the nested audit.execve.a* fields,
+  and <match>/<regex> see only the SYSCALL record, not the reconstructed
+  command line. Verified three ways (regex on event, field match on a2, exact
+  field match on a1) - none fired. So detection here keys on FLAT, matchable
+  fields instead: the full path of the executed binary (audit.exe).
+
+  What this catches: execution of classic reverse-shell / remote-exec tooling
+  by an interactive user (auid>=1000). These binaries are rarely run
+  interactively on a server during normal operations, so this is high-signal
+  and low-FP. It does NOT catch a pure bash/python one-liner reverse shell
+  whose giveaway is only in the arguments - that gap is the Wazuh limitation
+  above, and would need a custom decoder to lift argv into a flat field.
+-->
+<group name="local,audit,">
+
+  <rule id="100400" level="12">
+    <if_sid>80700</if_sid>
+    <field name="audit.key">rgpro_user_exec</field>
+    <field name="audit.exe" type="pcre2">/(ncat|netcat|socat|mkfifo|telnet|nc)(\.[a-z]+)?$</field>
+    <description>T1059: reverse-shell / remote-exec tool executed ($(audit.command)) by auid $(audit.auid). Possible reverse shell.</description>
+    <mitre>
+      <id>T1059.004</id>
+    </mitre>
+    <group>audit_command,gpg13_7.1,gdpr_IV_35.7.d,</group>
+  </rule>
+
+</group>
