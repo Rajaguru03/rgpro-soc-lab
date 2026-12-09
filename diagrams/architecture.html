@@ -1,0 +1,146 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>RgPro Architecture</title>
+<style>
+  html,body{margin:0;padding:0;background:#0b1220}
+  svg{display:block}
+  .t{font-family:-apple-system,"SF Pro Display","Helvetica Neue",Arial,sans-serif}
+  .m{font-family:"SF Mono",Menlo,monospace}
+</style></head>
+<body>
+<svg width="1600" height="1040" viewBox="0 0 1600 1040" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f43f5e"/></marker>
+    <marker id="ay" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1220"/><stop offset="1" stop-color="#0f1a2e"/></linearGradient>
+  </defs>
+  <rect width="1600" height="1040" fill="url(#bg)"/>
+
+  <!-- Title -->
+  <text class="t" x="40" y="72" fill="#f8fafc" font-size="40" font-weight="700">Home SOC Lab · Detection Engineering with Wazuh</text>
+  <text class="t" x="40" y="112" fill="#94a3b8" font-size="21">Simulate MITRE ATT&amp;CK techniques → collect telemetry → custom detections → triage → incident report</text>
+
+  <!-- Host frame -->
+  <rect x="40" y="145" width="1520" height="590" rx="20" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="8 7"/>
+  <text class="t" x="66" y="181" fill="#64748b" font-size="17" font-weight="600" letter-spacing="1">macOS HOST · APPLE SILICON · 8 GB RAM · UTM SHARED NETWORK 192.168.64.0/24</text>
+
+  <!-- Attacker VM -->
+  <rect x="70" y="205" width="280" height="500" rx="16" fill="#1c0f17" stroke="#f43f5e" stroke-width="2"/>
+  <text class="t" x="94" y="245" fill="#f43f5e" font-size="15" font-weight="700" letter-spacing="2">ATTACKER VM</text>
+  <text class="t" x="94" y="280" fill="#f8fafc" font-size="22" font-weight="600">Ubuntu 22.04</text>
+  <text class="t" x="94" y="306" fill="#cbd5e1" font-size="17">ARM64 · native speed</text>
+  <text class="m" x="94" y="332" fill="#94a3b8" font-size="16">192.168.64.8</text>
+  <text class="t" x="94" y="385" fill="#64748b" font-size="14" font-weight="700" letter-spacing="1.5">TOOLING</text>
+  <g class="m" font-size="16" fill="#fda4af">
+    <rect x="94" y="400" width="90" height="34" rx="8" fill="#3b1220"/><text x="139" y="423" text-anchor="middle">hydra</text>
+    <rect x="194" y="400" width="80" height="34" rx="8" fill="#3b1220"/><text x="234" y="423" text-anchor="middle">nmap</text>
+    <rect x="94" y="444" width="70" height="34" rx="8" fill="#3b1220"/><text x="129" y="423" dy="44" text-anchor="middle">nc</text>
+    <rect x="174" y="444" width="100" height="34" rx="8" fill="#3b1220"/><text x="224" y="467" text-anchor="middle">mkfifo</text>
+  </g>
+  <text class="t" x="94" y="640" fill="#94a3b8" font-size="15">Kali's installer wouldn't</text>
+  <text class="t" x="94" y="661" fill="#94a3b8" font-size="15">render in UTM, so this is a</text>
+  <text class="t" x="94" y="682" fill="#94a3b8" font-size="15">Kali-equivalent Ubuntu box</text>
+
+  <!-- Manager VM -->
+  <rect x="470" y="205" width="1060" height="500" rx="16" fill="#0c1b2e" stroke="#38bdf8" stroke-width="2"/>
+  <text class="t" x="494" y="245" fill="#38bdf8" font-size="15" font-weight="700" letter-spacing="2">VICTIM + WAZUH MANAGER VM</text>
+  <text class="t" x="494" y="280" fill="#f8fafc" font-size="22" font-weight="600">Ubuntu 22.04 x86_64 (emulated) · Wazuh 4.14.9</text>
+  <text class="t" x="494" y="306" fill="#cbd5e1" font-size="17">Manager-only (no indexer/dashboard) · self-monitored by local agent 000</text>
+  <text class="m" x="494" y="332" fill="#94a3b8" font-size="16">192.168.64.9</text>
+
+  <!-- local sims -->
+  <rect x="494" y="358" width="420" height="44" rx="10" fill="#2a1d08" stroke="#f59e0b" stroke-width="1.5"/>
+  <text class="t" x="512" y="386" fill="#fcd34d" font-size="16" font-weight="600">Local post-compromise sims · T1003 · T1059</text>
+  <line x1="580" y1="402" x2="580" y2="438" stroke="#f59e0b" stroke-width="2.5" marker-end="url(#ay)"/>
+
+  <!-- pipeline -->
+  <g class="t">
+    <!-- 1 telemetry -->
+    <rect x="494" y="440" width="180" height="230" rx="12" fill="#11243b" stroke="#1e3a5f"/>
+    <text x="512" y="470" fill="#38bdf8" font-size="13" font-weight="700" letter-spacing="1.5">1 · TELEMETRY</text>
+    <text x="512" y="504" fill="#f8fafc" font-size="19" font-weight="600">journald</text>
+    <text x="512" y="527" fill="#94a3b8" font-size="15">sshd · sudo · PAM</text>
+    <text x="512" y="568" fill="#f8fafc" font-size="19" font-weight="600">auditd</text>
+    <text x="512" y="591" fill="#94a3b8" font-size="15">execve</text>
+    <text x="512" y="612" fill="#94a3b8" font-size="15">/etc/shadow watch</text>
+
+    <!-- 2 detection -->
+    <rect x="704" y="440" width="190" height="230" rx="12" fill="#11243b" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="722" y="470" fill="#38bdf8" font-size="13" font-weight="700" letter-spacing="1.5">2 · DETECTION</text>
+    <text x="722" y="504" fill="#f8fafc" font-size="19" font-weight="600">Wazuh analysisd</text>
+    <text x="722" y="527" fill="#94a3b8" font-size="15">stock + custom rules</text>
+    <g class="m" font-size="14" fill="#7dd3fc">
+      <text x="722" y="566">100100/100101</text>
+      <text x="722" y="590">100300/100305</text>
+      <text x="722" y="614">100400</text>
+    </g>
+
+    <!-- 3 alerts -->
+    <rect x="924" y="440" width="180" height="230" rx="12" fill="#11243b" stroke="#1e3a5f"/>
+    <text x="942" y="470" fill="#38bdf8" font-size="13" font-weight="700" letter-spacing="1.5">3 · ALERTS</text>
+    <text class="m" x="942" y="504" fill="#f8fafc" font-size="17" font-weight="600">alerts.json</text>
+    <text x="942" y="530" fill="#94a3b8" font-size="15">MITRE-tagged</text>
+    <text x="942" y="551" fill="#94a3b8" font-size="15">JSON alert stream</text>
+
+    <!-- 4 triage -->
+    <rect x="1134" y="440" width="180" height="230" rx="12" fill="#11243b" stroke="#1e3a5f"/>
+    <text x="1152" y="470" fill="#38bdf8" font-size="13" font-weight="700" letter-spacing="1.5">4 · TRIAGE</text>
+    <text class="m" x="1152" y="504" fill="#f8fafc" font-size="15" font-weight="600">wazuh-alerts.py</text>
+    <text x="1152" y="530" fill="#94a3b8" font-size="15">custom Python CLI</text>
+    <text x="1152" y="551" fill="#94a3b8" font-size="15">filter by technique,</text>
+    <text x="1152" y="572" fill="#94a3b8" font-size="15">level, IP, time</text>
+    <text x="1152" y="593" fill="#94a3b8" font-size="15">live follow</text>
+
+    <!-- 5 report -->
+    <rect x="1344" y="440" width="162" height="230" rx="12" fill="#11243b" stroke="#1e3a5f"/>
+    <text x="1362" y="470" fill="#38bdf8" font-size="13" font-weight="700" letter-spacing="1.5">5 · REPORT</text>
+    <text x="1362" y="504" fill="#f8fafc" font-size="19" font-weight="600">Incident</text>
+    <text x="1362" y="527" fill="#f8fafc" font-size="19" font-weight="600">reports</text>
+    <text class="m" x="1362" y="560" fill="#94a3b8" font-size="14">RGPRO-IR-001</text>
+    <text class="m" x="1362" y="582" fill="#94a3b8" font-size="14">RGPRO-IR-002</text>
+    <text class="m" x="1362" y="604" fill="#94a3b8" font-size="14">RGPRO-IR-003</text>
+  </g>
+  <g stroke="#94a3b8" stroke-width="2.5" marker-end="url(#a)">
+    <line x1="674" y1="555" x2="702" y2="555"/>
+    <line x1="894" y1="555" x2="922" y2="555"/>
+    <line x1="1104" y1="555" x2="1132" y2="555"/>
+    <line x1="1314" y1="555" x2="1342" y2="555"/>
+  </g>
+
+  <!-- attack arrow -->
+  <line x1="350" y1="555" x2="492" y2="555" stroke="#f43f5e" stroke-width="3" marker-end="url(#ar)"/>
+  <text class="t" x="410" y="520" fill="#fda4af" font-size="15" font-weight="700" text-anchor="middle">T1110</text>
+  <text class="t" x="410" y="540" fill="#fda4af" font-size="14" text-anchor="middle">SSH → :22</text>
+
+  <!-- technique cards -->
+  <g class="t">
+    <rect x="40" y="765" width="490" height="185" rx="16" fill="#111c2e" stroke="#1e293b"/>
+    <rect x="40" y="765" width="6" height="185" rx="3" fill="#f43f5e"/>
+    <text x="70" y="806" fill="#f43f5e" font-size="15" font-weight="700" letter-spacing="1.5">T1110 · BRUTE FORCE</text>
+    <text x="70" y="842" fill="#f8fafc" font-size="21" font-weight="600">Low-and-slow SSH brute force</text>
+    <text x="70" y="872" fill="#94a3b8" font-size="16">Stock rules only catch fast bursts (8 fails / 2 min).</text>
+    <text x="70" y="895" fill="#94a3b8" font-size="16">Custom correlation over a 30-minute window.</text>
+    <text class="m" x="70" y="929" fill="#7dd3fc" font-size="14">rules 100100 · 100101</text>
+
+    <rect x="555" y="765" width="490" height="185" rx="16" fill="#111c2e" stroke="#1e293b"/>
+    <rect x="555" y="765" width="6" height="185" rx="3" fill="#f59e0b"/>
+    <text x="585" y="806" fill="#f59e0b" font-size="15" font-weight="700" letter-spacing="1.5">T1003 · CREDENTIAL DUMPING</text>
+    <text x="585" y="842" fill="#f8fafc" font-size="21" font-weight="600">Unexpected /etc/shadow reads</text>
+    <text x="585" y="872" fill="#94a3b8" font-size="16">auditd file watch, tuned with an allowlist so</text>
+    <text x="585" y="895" fill="#94a3b8" font-size="16">PAM, sudo, sshd and Wazuh don't cause noise.</text>
+    <text class="m" x="585" y="929" fill="#7dd3fc" font-size="14">rules 100300 · 100305 (FP suppression)</text>
+
+    <rect x="1070" y="765" width="490" height="185" rx="16" fill="#111c2e" stroke="#1e293b"/>
+    <rect x="1070" y="765" width="6" height="185" rx="3" fill="#a78bfa"/>
+    <text x="1100" y="806" fill="#a78bfa" font-size="15" font-weight="700" letter-spacing="1.5">T1059 · COMMAND &amp; SHELL ABUSE</text>
+    <text x="1100" y="842" fill="#f8fafc" font-size="21" font-weight="600">Reverse-shell tooling</text>
+    <text x="1100" y="872" fill="#94a3b8" font-size="16">Rules can't match audited arguments here, so</text>
+    <text x="1100" y="895" fill="#94a3b8" font-size="16">detect mkfifo + nc execution via auditd execve.</text>
+    <text class="m" x="1100" y="929" fill="#7dd3fc" font-size="14">rule 100400</text>
+  </g>
+
+  <!-- footer -->
+  <text class="m" x="40" y="1003" fill="#64748b" font-size="17">github.com/Rajaguru03/rgpro-soc-lab</text>
+  <text class="t" x="1560" y="1003" fill="#64748b" font-size="17" text-anchor="end">Execution → telemetry → detection → triage → report</text>
+</svg>
+</body></html>

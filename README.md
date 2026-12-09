@@ -4,6 +4,8 @@ A hands-on blue-team portfolio project: deploy a SIEM, simulate real attacks
 mapped to MITRE ATT&CK, build detections for them, and document each as an
 incident report.
 
+![RgPro lab architecture: attacker VM, Wazuh manager pipeline, and the three detected ATT&CK techniques](diagrams/architecture.png)
+
 ## Results at a glance
 
 A self-contained detection-engineering lab built on Apple Silicon: a Wazuh
@@ -72,6 +74,7 @@ Trade-off: no web dashboard — alerts are triaged via `alerts.json`
 instead (see `scripts/wazuh-alerts.py`).
 
 See [`diagrams/network.md`](diagrams/network.md) for the network / data-flow diagram.
+The architecture image is rendered from [`diagrams/architecture.html`](diagrams/architecture.html).
 
 ## Plan
 1. [x] Boot the `Linux` VM in UTM, confirm SSH access
