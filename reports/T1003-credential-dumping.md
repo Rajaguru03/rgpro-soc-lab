@@ -106,6 +106,8 @@ is read constantly as normal operation by:
 - `sudo`, `sshd`, `login`, `su`
 - Wazuh's own daemons under `/var/ossec/bin/` (`wazuh-modulesd`,
   `wazuh-syscheckd`) during their security scans
+- `systemd` (PID 1) when it starts a user's `user@.service` on login —
+  found later, after a VM reboot + SSH login fired two L12 alerts
 
 Rule 100305 suppresses those known-good readers to level 0 (via a pcre2
 allowlist on `audit.exe`), so only reads by *other* binaries — the actual
